@@ -12,17 +12,19 @@ import auctionRoutes from './routes/auctions.js';
 const app = express();
 const server = http.createServer(app);
 
-const allowedOrigin =
-  process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+const clientOriginEnv = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+const allowedOrigins = clientOriginEnv.includes(',')
+  ? clientOriginEnv.split(',').map(s => s.trim())
+  : clientOriginEnv;
 
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigin,
+    origin: allowedOrigins,
     methods: ['GET', 'POST']
   }
 });
 
-app.use(cors({ origin: allowedOrigin }));
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get('/health', (_req, res) => {
